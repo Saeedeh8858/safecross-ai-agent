@@ -1,77 +1,91 @@
-# SafeCross — Tool-Based AI Agent Prototype
+# SafeCross — LLM-Powered Tool-Calling Agent Prototype
 
-SafeCross is an educational traffic-crossing decision-support simulation developed in Python. It extends a rule-based traffic-light expert system into a modular, tool-based agent architecture with explicit decision tracing, deterministic safety enforcement, and automated scenario evaluation.
+SafeCross is an educational traffic-crossing decision-support simulation built with Python and a locally hosted Large Language Model (LLM). It explores how an AI agent can use tool calling to gather contextual information while operating under deterministic safety constraints.
 
-The project explores how an agent can gather contextual information through tools, process simulated environmental conditions, and produce decisions under predefined safety constraints.
+The prototype uses **Qwen 2.5:7B through Ollama** for model-driven tool selection and a separate rule-based safety engine for final decision-making.
 
 > **Safety notice:** SafeCross is a research and educational prototype only. It must not be connected to or used to control real traffic lights, pedestrian infrastructure, or autonomous transportation systems.
 
 ## Key Features
 
-- **Tool-based architecture:** Modular Python tools retrieve simulated traffic-light and pedestrian-context information.
-- **Tool selection and execution:** The agent selects and executes tools through a structured workflow.
-- **Deterministic safety layer:** An independent rule-based engine makes the final decision.
-- **Decision traceability:** Tool selections, arguments, results, and final decisions are recorded.
-- **Automated evaluation:** Eight predefined scenarios are evaluated against expected outcomes.
-- **Unit testing:** Automated tests cover safety rules, tool execution, invalid inputs, and conflicting conditions.
-- **No API cost:** The current implementation runs without an external LLM API.
+- **LLM-based tool selection:** Qwen 2.5:7B selects the pedestrian-context tool based on the simulated scenario.
+- **Local LLM execution:** Runs through Ollama without requiring an external LLM API.
+- **Tool-based architecture:** Uses modular tools to retrieve simulated traffic-light and pedestrian-context information.
+- **Deterministic safety enforcement:** An independent rule-based engine makes the final decision.
+- **Execution traceability:** Records tool calls, arguments, results, model selections, and safety decisions.
+- **Fallback handling:** Uses deterministic context handling if the LLM fails to execute the required tool.
+- **Automated testing:** Includes unit tests and predefined scenario evaluation.
 
 ## System Architecture
 
-The system consists of four main components:
-
 | Component | Responsibility |
 |---|---|
-| `agent.py` | Coordinates the agent workflow and tool execution |
-| `tools.py` | Provides simulated traffic-light and pedestrian-context tools |
-| `safety_engine.py` | Applies deterministic rules and generates the final decision |
-| `evaluate.py` | Runs predefined scenarios and generates an evaluation report |
+| `agent.py` | Coordinates the agent workflow, communicates with Qwen, and executes tools |
+| `tools.py` | Defines simulated environmental tools and their descriptions |
+| `safety_engine.py` | Applies deterministic safety rules and generates the final decision |
+| `evaluate.py` | Evaluates predefined scenarios against expected outcomes |
 
 ### Agent Workflow
 
-1. Receive simulated traffic and pedestrian inputs.
-2. Select the traffic-light inspection tool.
-3. Execute the tool and validate its result.
-4. Select and execute the pedestrian-context tool.
-5. Pass the collected context to the deterministic safety engine.
-6. Generate the final action and record the execution trace.
+1. Receive simulated traffic-light and pedestrian inputs.
+2. Validate the traffic-light state using the corresponding tool.
+3. Send the scenario context and available tool descriptions to Qwen.
+4. Let the LLM select the pedestrian-context tool.
+5. Execute the selected tool using the authoritative input values.
+6. Pass the collected information to the deterministic safety engine.
+7. Generate the final action and record the execution trace.
 
-The safety engine remains independent of the agent's tool-selection workflow and is responsible for the final decision.
+**Important design principle:** The LLM is responsible for tool selection, not final safety decisions. The deterministic safety engine remains the authority for the final action.
 
 ## Technology Stack
 
 - Python 3.11
+- Ollama
+- Qwen 2.5:7B
 - Pytest
-- Modular Python functions
-- Rule-based decision logic
-- JSON-based evaluation reports
+- JSON-based tool calling and evaluation reports
+- Rule-based safety enforcement
 
 ## Installation
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone <YOUR_GITHUB_REPOSITORY_URL>
 cd safecross_ai_agent
 ```
 
-Create and activate a virtual environment:
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Windows:
+Activate it on Windows:
 
 ```powershell
 .venv\Scripts\activate
 ```
 
-Install dependencies:
+### 3. Install Python dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
+
+### 4. Install Ollama
+
+Download and install Ollama:
+
+https://ollama.com/download
+
+Download the model:
+
+```bash
+ollama pull qwen2.5:7b
+```
+
+Make sure Ollama is running before starting the agent.
 
 ## Run the Agent
 
@@ -86,33 +100,21 @@ The application requests four simulated inputs:
 - Whether crossing has already started
 - Whether a vehicle is approaching
 
-The agent returns a decision and a detailed execution trace.
+The agent returns a structured decision and a detailed execution trace.
 
-## Automated Evaluation
+## Evaluation
 
-Run the scenario evaluation:
+### 1. Rule-Based Scenario Evaluation
+
+Run:
 
 ```bash
 python -m app.evaluate
 ```
 
-The evaluation covers eight predefined scenarios, including:
+The evaluation covers eight predefined scenarios, including red, yellow, blinking-yellow, and green traffic-light conditions, approaching vehicles, pedestrian context, and invalid input.
 
-- Red and yellow traffic lights
-- Blinking yellow
-- Green light with an approaching vehicle
-- Green light under simulated safe conditions
-- No waiting pedestrian
-- Pedestrian already crossing
-- Invalid traffic-light input
-
-The evaluation report is automatically saved to:
-
-```text
-reports/evaluation_report.json
-```
-
-### Current Evaluation Results
+**Results:**
 
 | Metric | Result |
 |---|---:|
@@ -121,42 +123,53 @@ reports/evaluation_report.json
 | Failed scenarios | 0 |
 | Scenario agreement | 100% |
 
-The reported percentage represents agreement with the expected outputs of this predefined scenario set. It is not a measure of real-world traffic safety or general model accuracy.
+The report is saved to:
 
-## Run Unit Tests
+```text
+reports/evaluation_report.json
+```
+
+The 100% result represents agreement with the expected outputs of this predefined scenario set. It is not a measure of LLM accuracy or real-world traffic safety.
+
+### 2. LLM-Based Manual Testing
+
+The Qwen-powered agent was also manually tested with three traffic scenarios:
+
+| Scenario | Observed action |
+|---|---|
+| Red light, pedestrian waiting | `DO_NOT_WALK` |
+| Green light, no approaching vehicle | `WALK_WITH_CAUTION` |
+| Yellow light, pedestrian waiting | `WAIT_AND_BE_CAUTIOUS` |
+
+These tests confirm that the local LLM can participate in the tool-calling workflow and that the deterministic safety engine produces the expected actions in these tested cases.
+
+### 3. Unit Tests
+
+Run:
 
 ```bash
 python -m pytest -v
 ```
 
-The current test suite contains 10 passing tests covering:
+Current test suite: **10 passing tests**.
 
-- Red-light safety behavior
-- Conflicting traffic and pedestrian conditions
-- Approaching-vehicle handling
-- Tool-call execution and trace recording
-- Invalid input handling
-- Agent execution-mode reporting
+Coverage includes safety rules, conflicting conditions, tool execution, invalid inputs, and execution-mode reporting.
 
 ## Project Structure
 
 ```text
 safecross_ai_agent/
-│
 ├── app/
 │   ├── __init__.py
 │   ├── agent.py
 │   ├── tools.py
 │   ├── safety_engine.py
 │   └── evaluate.py
-│
 ├── tests/
 │   ├── test_agent.py
 │   └── test_safety.py
-│
 ├── reports/
 │   └── evaluation_report.json
-│
 ├── .env.example
 ├── .gitignore
 ├── README.md
@@ -165,24 +178,21 @@ safecross_ai_agent/
 
 ## Current Limitations
 
-- Tool selection is currently simulated through a predefined Python workflow; it is not performed by an autonomous LLM.
-- All environmental inputs are manually supplied and simulated.
-- No camera, sensor, or real traffic-system integration is implemented.
-- The evaluation dataset is small and manually defined.
-- The project does not implement long-horizon autonomous planning.
-- The current system has not been validated for real-world deployment.
+- Environmental inputs are manually supplied and simulated.
+- The prototype does not integrate cameras, physical sensors, or real traffic infrastructure.
+- The LLM-based manual evaluation currently covers only a small number of scenarios.
+- The automated 8-scenario evaluation tests the deterministic safety engine, not general LLM performance.
+- The prototype has not been validated for real-world deployment.
 
 ## Future Development
 
-Planned extensions include:
-
-1. Integrating a locally hosted language model for model-driven tool selection.
-2. Comparing rule-based and LLM-based agent behavior.
-3. Expanding the scenario dataset with ambiguous and adversarial cases.
-4. Improving evaluation with per-action metrics and failure analysis.
-5. Exploring standardized tool interfaces, including the Model Context Protocol (MCP).
-6. Improving observability and structured decision logging.
+1. Expand LLM-based evaluation with more scenarios.
+2. Introduce ambiguous and adversarial inputs.
+3. Compare LLM tool-selection behavior across different models.
+4. Improve error handling and fallback evaluation.
+5. Explore standardized tool interfaces such as the Model Context Protocol (MCP).
+6. Add more detailed observability and performance metrics.
 
 ## Research Scope
 
-SafeCross is intended as a small experimental platform for exploring tool-based agent workflows, constrained decision-making, safety enforcement, and systematic evaluation.
+SafeCross provides a small experimental platform for investigating LLM-based tool calling, agent orchestration, deterministic safety constraints, and systematic evaluation of AI-assisted decision workflows.
