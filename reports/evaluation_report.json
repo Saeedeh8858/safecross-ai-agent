@@ -1,0 +1,58 @@
+{
+    "project": "SafeCross",
+    "evaluation_type": "Rule-based scenario evaluation",
+    "total_scenarios": 8,
+    "passed": 8,
+    "failed": 0,
+    "accuracy_percent": 100.0,
+    "results": [
+        {
+            "scenario": "Red light",
+            "expected": "DO_NOT_WALK",
+            "actual": "DO_NOT_WALK",
+            "passed": true
+        },
+        {
+            "scenario": "Yellow light",
+            "expected": "WAIT_AND_BE_CAUTIOUS",
+            "actual": "WAIT_AND_BE_CAUTIOUS",
+            "passed": true
+        },
+        {
+            "scenario": "Blinking yellow",
+            "expected": "WAIT_AND_BE_CAUTIOUS",
+            "actual": "WAIT_AND_BE_CAUTIOUS",
+            "passed": true
+        },
+        {
+            "scenario": "Green with approaching vehicle",
+            "expected": "WAIT_AND_CHECK_AGAIN",
+            "actual": "WAIT_AND_CHECK_AGAIN",
+            "passed": true
+        },
+        {
+            "scenario": "Green with safe crossing conditions",
+            "expected": "WALK_WITH_CAUTION",
+            "actual": "WALK_WITH_CAUTION",
+            "passed": true
+        },
+        {
+            "scenario": "No pedestrian waiting",
+            "expected": "NO_ACTION",
+            "actual": "NO_ACTION",
+            "passed": true
+        },
+        {
+            "scenario": "Pedestrian already crossing",
+            "expected": "CONTINUE_TO_SAFE_SIDE",
+            "actual": "CONTINUE_TO_SAFE_SIDE",
+            "passed": true
+        },
+        {
+            "scenario": "Invalid traffic light",
+            "expected": "STOP_AND_REQUEST_VALID_INPUT",
+            "actual": "STOP_AND_REQUEST_VALID_INPUT",
+            "passed": true
+        }
+    ]
+}
